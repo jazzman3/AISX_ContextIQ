@@ -1,0 +1,23 @@
+{
+ "source":"enterprise","classification":"synthetic",
+ "assets":[
+ {"key":"crm","name":"Customer CRM","kind":"application","owner":"Sales Operations","criticality":"high","description":"Manages accounts, opportunities and customer lifecycle.","fields":[{"name":"AccountId","type":"identifier","required":true}],"rules":["Customer profile changes require review."]},
+ {"key":"billing","name":"Billing Service","kind":"service","owner":"Finance Platform","criticality":"critical","description":"Calculates invoices from customer account data.","rules":["Invoices are reviewed before posting."]},
+ {"key":"warehouse","name":"Analytics Warehouse","kind":"data_store","owner":"Data Platform","criticality":"high","description":"Stores normalized reporting data."},
+ {"key":"reporting","name":"Executive Reporting","kind":"application","owner":"Finance Analytics","criticality":"medium","description":"Provides governed analytics and monthly reports."},
+ {"key":"support","name":"Service Desk","kind":"application","owner":"IT Operations","criticality":"high","description":"Routes service requests and incidents."},
+ {"key":"onboarding","name":"Customer Onboarding","kind":"workflow","owner":"Customer Success","criticality":"medium","description":"Creates customer implementation checklist.","rules":["Onboarding cannot proceed until approved profile exists."]},
+ {"key":"identity","name":"Identity Service","kind":"service","owner":"Security","criticality":"critical","description":"Provides identity and authorization service."},
+ {"key":"legacy","name":"Legacy Order Bridge","kind":"service","owner":"Enterprise IT","criticality":"high","description":"Transfers order metadata to billing."}
+ ],
+ "edges":[
+ {"consumer":"enterprise:billing","dependency":"enterprise:crm","relation":"reads","evidence":"Account reference in invoice schema"},
+ {"consumer":"enterprise:warehouse","dependency":"enterprise:billing","relation":"reads","evidence":"Billing extract lineage"},
+ {"consumer":"enterprise:reporting","dependency":"enterprise:warehouse","relation":"reads","evidence":"Reporting dataset definition"},
+ {"consumer":"enterprise:support","dependency":"enterprise:crm","relation":"references","evidence":"Customer reference for incidents"},
+ {"consumer":"enterprise:onboarding","dependency":"enterprise:crm","relation":"invokes","evidence":"Approved customer profile dependency"},
+ {"consumer":"enterprise:crm","dependency":"enterprise:identity","relation":"depends_on","evidence":"Authentication service configuration"},
+ {"consumer":"enterprise:legacy","dependency":"enterprise:billing","relation":"invokes","evidence":"Legacy integration configuration"},
+ {"consumer":"enterprise:legacy","dependency":"external:orders","relation":"reads","evidence":"Unresolved order source configuration"}
+ ]
+}

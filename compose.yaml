@@ -1,0 +1,39 @@
+services:
+  api:
+    build: .
+    env_file: .env
+    environment:
+      CONTEXTIQ_DB: /app/data/contextiq.db
+    ports: ["127.0.0.1:8000:8000"]
+    volumes: ["context-data:/app/data"]
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD","python","-c","import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health/ready',timeout=3)"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    mem_limit: 768m
+    pids_limit: 128
+  worker:
+    build: .
+    command: ["python","-m","contextiq.worker"]
+    env_file: .env
+    environment:
+      CONTEXTIQ_DB: /app/data/contextiq.db
+    volumes: ["context-data:/app/data"]
+    read_only: true
+    tmpfs: ["/tmp:size=64m"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    restart: unless-stopped
+    depends_on:
+      api:
+        condition: service_healthy
+    mem_limit: 768m
+    pids_limit: 128
+volumes:
+  context-data:

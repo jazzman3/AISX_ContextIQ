@@ -1,0 +1,1 @@
+AISX ContextIQ is an enterprise system intelligence and IT modernization platform featuring versioned metadata discovery, dependency graphs, change impact analysis, evidence-grounded documentation, persistent agent orchestration, Salesforce/ServiceNow and MCP gateways, evaluation, approval workflows and execution budget controls.
